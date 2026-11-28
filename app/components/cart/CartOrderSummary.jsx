@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { HiCheckCircle } from "react-icons/hi";
 import CartTrustBadges from "./CartTrustBadges";
 
 export default function CartOrderSummary({
@@ -71,11 +72,12 @@ export default function CartOrderSummary({
      type="button"
      onClick={onCheckout}
      disabled={!canCheckout}
-     className={`w-full py-4 rounded-lg font-bold text-lg transition mb-3 ${canCheckout
+     className={`w-full flex items-center justify-center gap-2 py-4 rounded-lg font-bold text-lg transition mb-3 ${canCheckout
       ? "bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
       : "bg-gray-300 text-gray-600 cursor-not-allowed"
       }`}
     >
+     <HiCheckCircle className="w-5 h-5 shrink-0" aria-hidden />
      Sepeti Onayla
     </button>
     {!canCheckout && (

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import axiosInstance from "@/lib/axios";
 import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
+import { HiTrash } from "react-icons/hi";
 import CartLoading from "@/app/components/cart/CartLoading";
 import CartEmpty from "@/app/components/cart/CartEmpty";
 import CartItemsList from "@/app/components/cart/CartItemsList";
@@ -205,14 +206,23 @@ export default function SepetPage() {
  return (
   <div className="min-h-screen bg-gray-50 py-12">
    <div className="container mx-auto px-4">
-    <h1 className="text-3xl font-black mb-8">Sepetim ({cartItems.length} Ürün)</h1>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
+     <h1 className="text-3xl font-black">Sepetim ({cartItems.length} Ürün)</h1>
+     <button
+      type="button"
+      onClick={handleClearCart}
+      className="inline-flex items-center gap-1.5 text-red-600 hover:text-red-800 font-semibold text-sm cursor-pointer shrink-0 self-start sm:self-auto"
+     >
+      <HiTrash className="w-4 h-4 shrink-0" aria-hidden />
+      Sepeti Temizle
+     </button>
+    </div>
 
-    <div className="grid lg:grid-cols-3 gap-8">
+    <div className="grid lg:grid-cols-3 gap-8 items-start">
      <CartItemsList
       cartItems={cartItems}
       onUpdateQuantity={handleUpdateQuantity}
       onRemove={handleRemoveFromCart}
-      onClearCart={handleClearCart}
      />
 
      <CartOrderSummary
