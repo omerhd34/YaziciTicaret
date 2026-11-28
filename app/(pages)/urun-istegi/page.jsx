@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axiosInstance from "@/lib/axios";
-import { HiShoppingBag, HiInformationCircle, HiMail, HiPhone } from "react-icons/hi";
+import { HiShoppingBag, HiInformationCircle, HiMail, HiPhone, HiArrowLeft, HiPaperAirplane } from "react-icons/hi";
 
 export default function ProductRequestPage() {
  const router = useRouter();
@@ -351,16 +351,18 @@ export default function ProductRequestPage() {
         <button
          type="button"
          onClick={() => router.back()}
-         className="flex-1 px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition cursor-pointer"
+         className="flex-1 flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition cursor-pointer"
          disabled={loading}
         >
+         <HiArrowLeft className="w-5 h-5 shrink-0" aria-hidden />
          Geri Dön
         </button>
         <button
          type="submit"
          disabled={loading}
-         className="flex-1 px-6 py-3 bg-linear-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-xl hover:from-indigo-700 hover:to-purple-700 transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+         className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-linear-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-xl hover:from-indigo-700 hover:to-purple-700 transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
+         <HiPaperAirplane className="w-5 h-5 shrink-0" aria-hidden />
          {loading ? "Gönderiliyor..." : "İsteği Gönder"}
         </button>
        </div>
