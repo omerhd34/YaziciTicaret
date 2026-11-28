@@ -93,7 +93,7 @@ export default function ProfileTab({ userInfo, setUserInfo, profileErrors, setPr
 
      <div>
       <label className="block text-sm font-semibold text-gray-700 mb-2">
-       Kimlik No
+       Kimlik No <span className="text-red-500">*</span>
       </label>
       <input
        type="text"
