@@ -1,15 +1,142 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MdPhone, MdEmail, MdLocationOn, MdAccessTime } from "react-icons/md";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import { HiExternalLink, HiX, HiChevronLeft, HiChevronRight } from "react-icons/hi";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 
-export default function StoreCard({ title, adres, telefon, whatsappLink, email, mapUrl, images }) {
+const contactValueClass =
+ "text-[17px] font-semibold leading-snug text-gray-900 transition-colors hover:text-indigo-600";
+
+const contactActionBase =
+ "group/action flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500 shadow-sm transition-all duration-200";
+
+const contactActionHoverIndigo =
+ "hover:border-indigo-300 hover:bg-indigo-600 hover:text-white hover:shadow-md";
+
+const contactActionHoverWhatsApp =
+ "hover:border-green-500 hover:bg-green-600 hover:text-white hover:shadow-md hover:shadow-green-500/25";
+
+function ContactInfoBlock({ icon: Icon, title, children, className = "", bodyClassName = "" }) {
+ return (
+  <div
+   className={`flex h-full min-h-40 flex-col rounded-xl border-2 border-gray-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-indigo-300 hover:shadow-md md:h-40 ${className}`}
+  >
+   <div className="mb-3 flex items-center gap-2.5 shrink-0">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+     <Icon size={20} aria-hidden />
+    </div>
+    <p className="text-base font-semibold text-gray-500">{title}</p>
+   </div>
+   <div className={`flex min-h-0 flex-1 flex-col justify-start gap-1 ${bodyClassName}`}>{children}</div>
+  </div>
+ );
+}
+
+function WorkHoursGrid({ items }) {
+ return (
+  <div className="grid w-full grid-cols-3 gap-2">
+   {items.map(({ day, hours }) => (
+    <div
+     key={day}
+     className="group/hour flex min-w-0 flex-col items-center justify-center rounded-lg border border-gray-100 bg-linear-to-b from-gray-50 to-white px-2 py-2.5 text-center shadow-sm transition-all duration-200 hover:border-indigo-200 hover:from-indigo-50/60 hover:to-white hover:shadow"
+    >
+     <span className="text-xs font-semibold text-gray-500 transition-colors group-hover/hour:text-indigo-600">
+      {day}
+     </span>
+     <span className="mt-1 text-[16px] font-bold tabular-nums leading-tight text-gray-900">
+      {hours}
+     </span>
+    </div>
+   ))}
+  </div>
+ );
+}
+
+function AddressPanel({ address, mapUrl }) {
+ return (
+  <div className="group/addr flex w-full items-center gap-3 rounded-lg border border-gray-100 bg-linear-to-b from-gray-50 to-white px-3 py-2.5 shadow-sm transition-all duration-200 hover:border-indigo-200 hover:from-indigo-50/60 hover:to-white hover:shadow">
+   <a
+    href={mapUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="min-w-0 flex-1 outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-indigo-300"
+   >
+    <p className="text-[16px] font-semibold leading-snug text-gray-900 transition-colors group-hover/addr:text-indigo-800">
+     {address}
+    </p>
+    <p className="mt-1 text-xs font-semibold text-indigo-600/90 transition-colors group-hover/addr:text-indigo-700">
+     Haritada görüntüle
+    </p>
+   </a>
+   <ContactActionLink href={mapUrl} label="Haritada aç" className="shrink-0">
+    <HiExternalLink size={18} className="transition-transform group-hover/action:scale-110" />
+   </ContactActionLink>
+  </div>
+ );
+}
+
+function ContactValueRow({ href, external, children, action, className = "" }) {
+ const linkProps = external
+  ? { target: "_blank", rel: "noopener noreferrer" }
+  : {};
+
+ if (href) {
+  return (
+   <div className={`flex min-h-9 items-center justify-between gap-2 ${className}`}>
+    <a href={href} className={`${contactValueClass} min-w-0 break-all`} {...linkProps}>
+     {children}
+    </a>
+    {action}
+   </div>
+  );
+ }
+
+ return (
+  <div className={`flex min-h-9 items-center justify-between gap-2 ${className}`}>
+   <span className={`${contactValueClass} min-w-0`}>{children}</span>
+   {action}
+  </div>
+ );
+}
+
+function ContactActionLink({ href, label, children, className = "", variant = "indigo" }) {
+ const hoverClass = variant === "whatsapp" ? contactActionHoverWhatsApp : contactActionHoverIndigo;
+
+ return (
+  <a
+   href={href}
+   target="_blank"
+   rel="noopener noreferrer"
+   className={`${contactActionBase} ${hoverClass} ${className}`}
+   aria-label={label}
+  >
+   {children}
+  </a>
+ );
+}
+
+export default function StoreCard({
+ title,
+ adres,
+ telefon,
+ telefon2,
+ whatsappLink,
+ whatsappLink2,
+ email,
+ instagram,
+ mapUrl,
+ images,
+}) {
  const [lightboxOpen, setLightboxOpen] = useState(false);
  const [lightboxIndex, setLightboxIndex] = useState(0);
+
+ const phoneEntries = [
+  telefon && whatsappLink && { number: telefon, whatsapp: whatsappLink },
+  telefon2 && whatsappLink2 && { number: telefon2, whatsapp: whatsappLink2 },
+ ].filter(Boolean);
 
  const addressForMaps = encodeURIComponent(adres);
  const mapDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${addressForMaps}`;
@@ -31,88 +158,92 @@ export default function StoreCard({ title, adres, telefon, whatsappLink, email, 
   setLightboxIndex((prev) => (prev - 1 + images.length) % images.length);
  };
 
+ const workHours = [
+  { day: "Hafta içi", hours: "09:00 – 19:00" },
+  { day: "Cumartesi", hours: "09:00 – 19:00" },
+  { day: "Pazar", hours: "12:00 – 17:00" },
+ ];
+
+ const instagramHandle = instagram
+  ? `@${instagram.replace(/\/$/, "").split("/").filter(Boolean).pop()}`
+  : null;
+
  return (
-  <div className="bg-white rounded-xl shadow-md overflow-hidden">
-   <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-4">
-    <h3 className="text-2xl font-bold text-white">{title}</h3>
+  <div className="bg-white rounded-2xl shadow-lg ring-1 ring-gray-100 overflow-hidden">
+   <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-5">
+    <h3 className="text-2xl font-bold text-white tracking-tight">{title}</h3>
+    <p className="text-indigo-100 text-sm mt-1">İletişim ve mağaza bilgileri</p>
    </div>
 
-   <div className="p-6 space-y-4">
-    <div className="bg-gray-50 rounded-lg p-4 flex items-center justify-between">
-     <div className="flex items-center gap-3">
-      <div className="bg-indigo-100 p-2 rounded-lg">
-       <MdPhone className="text-indigo-600" size={20} />
-      </div>
-      <div>
-       <p className="text-sm text-gray-500">Telefon</p>
-       <a href={`tel:${telefon}`} className="text-gray-900 font-semibold hover:text-indigo-600 transition">
-        {telefon}
-       </a>
-      </div>
-     </div>
-     <a
-      href={whatsappLink}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-green-600 hover:text-green-700 transition"
-      aria-label="WhatsApp"
+   <div className="p-6 space-y-5 bg-gray-50">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-6 md:items-stretch">
+     {phoneEntries.length > 0 && (
+      <ContactInfoBlock icon={MdPhone} title="Telefon" className="md:col-span-2">
+       {phoneEntries.map(({ number, whatsapp }) => (
+        <ContactValueRow
+         key={number}
+         href={`tel:${number.replace(/\s/g, "")}`}
+         action={
+          <ContactActionLink href={whatsapp} label={`WhatsApp — ${number}`} variant="whatsapp">
+           <FaWhatsapp size={17} className="transition-transform group-hover/action:scale-110" />
+          </ContactActionLink>
+         }
+        >
+         {number}
+        </ContactValueRow>
+       ))}
+      </ContactInfoBlock>
+     )}
+
+     <ContactInfoBlock icon={MdEmail} title="E-posta" className="md:col-span-2">
+      <ContactValueRow
+       href={`mailto:${email}`}
+       action={
+        <ContactActionLink href={`mailto:${email}`} label="E-posta gönder">
+         <MdEmail size={18} className="transition-transform group-hover/action:scale-110" />
+        </ContactActionLink>
+       }
+      >
+       {email}
+      </ContactValueRow>
+     </ContactInfoBlock>
+
+     {instagram && (
+      <ContactInfoBlock icon={FaInstagram} title="Sosyal medya" className="md:col-span-2">
+       <ContactValueRow
+        href={instagram}
+        external
+        action={
+         <ContactActionLink href={instagram} label="Instagram'da aç">
+          <HiExternalLink size={18} className="transition-transform group-hover/action:scale-110" />
+         </ContactActionLink>
+        }
+       >
+        {instagramHandle}
+       </ContactValueRow>
+      </ContactInfoBlock>
+     )}
+
+     <ContactInfoBlock
+      icon={MdAccessTime}
+      title="Çalışma saatleri"
+      className="md:col-span-3"
+      bodyClassName="justify-center"
      >
-      <FaWhatsapp size={24} />
-     </a>
-    </div>
+      <WorkHoursGrid items={workHours} />
+     </ContactInfoBlock>
 
-    <div className="bg-gray-50 rounded-lg p-4 flex items-center justify-between">
-     <div className="flex items-center gap-3">
-      <div className="bg-indigo-100 p-2 rounded-lg">
-       <MdEmail className="text-indigo-600" size={20} />
-      </div>
-      <div>
-       <p className="text-sm text-gray-500">Mail</p>
-       <a href={`mailto:${email}`} className="text-gray-900 font-semibold hover:text-indigo-600 transition">
-        {email}
-       </a>
-      </div>
-     </div>
-     <a
-      href={`mailto:${email}`}
-      className="text-indigo-600 hover:text-indigo-700 transition"
-      aria-label="E-posta gönder"
+     <ContactInfoBlock
+      icon={MdLocationOn}
+      title="Adres"
+      className="md:col-span-3"
+      bodyClassName="justify-center"
      >
-      <MdEmail size={21} />
-     </a>
+      <AddressPanel address={adres} mapUrl={mapViewUrl} />
+     </ContactInfoBlock>
     </div>
 
-    <div className="bg-gray-50 rounded-lg p-4">
-     <div className="flex items-start gap-3">
-      <div className="bg-indigo-100 p-2 rounded-lg">
-       <MdLocationOn className="text-indigo-600" size={20} />
-      </div>
-      <div>
-       <p className="text-sm text-gray-500 mb-1">Adres</p>
-       <p className="text-gray-900 font-semibold">{adres}</p>
-      </div>
-     </div>
-    </div>
-
-    <div className="bg-gray-50 rounded-lg p-4">
-     <div className="flex items-start gap-3">
-      <div className="bg-indigo-100 p-2 rounded-lg">
-       <MdAccessTime className="text-indigo-600" size={20} />
-      </div>
-      <div>
-       <p className="text-sm text-gray-500 mb-1">Çalışma Saatleri</p>
-       <p className="text-gray-900 font-semibold">
-        Hafta içi: 09:00 - 19:00
-        <br />
-        Cumartesi: 09:00 - 19:00
-        <br />
-        Pazar: 12:00 - 17:00
-       </p>
-      </div>
-     </div>
-    </div>
-
-    <div className="rounded-lg overflow-hidden border border-gray-200">
+    <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-white">
      <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
       <iframe
        src={mapUrl}
